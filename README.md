@@ -1,188 +1,79 @@
-# SkillPulse Academic – B.Tech CSE Curriculum & Tech Talent Intelligence Platform
+# SkillPulse Maharashtra (SIH Problem Statement 26134)
 
-<p align="center">
-  <strong>AI-Powered Engineering Syllabus Audit, Skill Gap Detection & Tech Hiring Intelligence</strong><br>
-  <em>Aligning University B.Tech Computer Science Syllabi (VTU, Mumbai Univ, SPPU, AKTU) with Real-World Industry Requirements across India's Premier Tech Hubs.</em>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Domain-B.Tech%20CSE%20Curriculum%20Intelligence-blue?style=for-the-badge" alt="Domain" />
-  <img src="https://img.shields.io/badge/Tech%20Hubs-Bengaluru%20%7C%20Hyderabad%20%7C%20Pune%20%7C%20NCR-orange?style=for-the-badge" alt="Tech Hubs" />
-  <img src="https://img.shields.io/badge/FastAPI-0.163+-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/React%2019-Vite%20%2B%20TypeScript-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" />
-  <img src="https://img.shields.io/badge/PyPDF%20%26%20NLP-Hybrid%20Matcher-purple?style=for-the-badge" alt="NLP" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
-</p>
+**Labour-Market Intelligence & Curriculum-Alignment Platform** for the **Government of Maharashtra – Department of Skills, Employment, Entrepreneurship and Innovation**.
 
 ---
 
-## 1. Executive Summary & Problem Context
+## 1. Architecture Overview
 
-In Indian engineering universities (VTU, Mumbai University, SPPU Pune, AKTU, JNTU, and autonomous institutes), academic curricula are revised on multi-year cycles. Conversely, software industry stacks evolve quarterly—driven by rapid shifts toward cloud-native microservices, containerization, asynchronous architectures, and Generative AI / LLM engineering.
-
-This creates a critical employability deficit:
-1. **Curriculum Lag:** Syllabi emphasize theoretical models while tech companies search for Docker, Kubernetes, Next.js, FastAPI, Redis, Kafka, and RAG systems.
-2. **The "Black Box" Gap:** Board of Studies (BoS) faculty lack mathematical, explainable metrics identifying *which exact topics and lab exercises* are missing from their courses.
-3. **Spatial Demand Mismatch:** Software hiring stacks vary by city (e.g., High-Throughput Microservices & GenAI in Bengaluru vs. Enterprise Cloud in Hyderabad vs. Product Consulting in Pune). Engineering colleges lack localized telemetry to guide department electives.
-
-### The Solution: SkillPulse Academic
-**SkillPulse Academic** is an end-to-end curriculum intelligence and talent readiness platform:
-* **Automated Syllabus PDF Parser:** Ingests official university syllabus PDFs, extracts Course Outcomes (COs) and module outlines, and auto-populates taught competencies.
-* **Hybrid Skill Extraction:** Combines word-boundary regex matching with conceptual semantic patterns.
-* **Deterministic Weighted Gap Scoring:** Computes exact, mathematical alignment percentages for any university course vs. industry benchmarks.
-* **Board of Studies (BoS) Modernization Hub:** Formulates modular syllabus modernization units with measurable Bloom's learning outcomes, practical lab exercises, and one-click faculty endorsement.
-* **India Tech Hub Telemetry:** Compares hiring volume and tech stack preferences across Bengaluru, Hyderabad, Pune, Gurugram, Noida, Chennai, and Mumbai.
-
-$$\text{Tech Postings} \longrightarrow \text{Syllabus PDF Ingestion} \longrightarrow \text{Hybrid Gap Engine} \longrightarrow \text{BoS Modernization} \longrightarrow \text{Tech Hub Telemetry}$$
+- **Backend (`backend/`):** FastAPI, SQLAlchemy 2.0, PostgreSQL + `pgvector` (with automatic SQLite fallback for zero-config local testing).
+- **ETL Pipelines (`backend/etl/`):** Automated ingestion with `data/raw/` caching and deterministic starter-slice fallbacks:
+  1. **Naukri / LinkedIn India Jobs** (`jobs_etl.py`) — filtered for Maharashtra hubs (Mumbai, Pune, Nagpur, Nashik, Chhatrapati Sambhajinagar, Kolhapur, Thane).
+  2. **ESCO Taxonomy** (`esco_etl.py`) — standardized `skills_en.csv` & `occupations_en.csv` knowledge graph.
+  3. **NCVET NQR QPs/NOS & MSBTE/B.Tech Syllabi** (`curriculum_etl.py`) — PDF parsing via `pypdf` / `pdfplumber`.
+  4. **MoSPI PLFS & OGD India** (`macro_etl.py`) — 36 Maharashtra districts macro labour, MSME, and ITI capacity.
+- **NLP & ML Engine (`backend/ml_nlp/`):**
+  - `ESCOVectorIndex`: `all-MiniLM-L6-v2` embeddings with dual-backend `pgvector` / NumPy cosine search.
+  - `HybridSkillExtractor`: `spacy.matcher.PhraseMatcher` + ESCO semantic similarity + CSE & Maharashtra vocational skill/equipment dictionaries.
+  - `compute_curriculum_alignment`: Weighted 0–100 score (skill coverage + TF-IDF + semantic similarity + employer overrides).
+  - `classify_course_obsolescence`: `scikit-learn` `RandomForestClassifier` (*High Growth / Expand Seats*, *Needs Curriculum Revision*, *Oversupplied*, *Obsolete / Retire*).
+  - `generate_course_outcomes`: Evidence-backed Bloom's Taxonomy COs & lab equipment upgrades.
+- **Frontend (`frontend/`):** React + Vite + Tailwind CSS + Lucide icons.
 
 ---
 
-## 2. System Architecture
+## 2. Real Internet Dataset Setup
 
-```mermaid
-flowchart TD
-    subgraph Ingestion ["Ingestion & Parsing Layer"]
-        PDF["University Syllabus PDF (VTU / Mumbai / AKTU)"] --> PDFParser["Syllabus PDF Parser (pypdf + Module Splitter)"]
-        Jobs["Tech Postings (Bengaluru / Hyd / Pune / NCR)"] --> Preprocessor["Text Preprocessor (Noise Cleaning)"]
-        PDFParser --> HybridMatcher["Hybrid NLP Matcher (Word-boundary + Conceptual)"]
-        Preprocessor --> HybridMatcher
-        HybridMatcher --> Normalizer["Skill Normalizer (Canonical Tech Taxonomy)"]
-    end
-
-    subgraph CoreEngine ["Intelligence & Analytics Core"]
-        Normalizer --> DemandAnalytics["Tech Hub & Sector Aggregator"]
-        CourseDB[("University Curricula DB")] --> GapEngine["Deterministic Weighted Gap Engine"]
-        DemandAnalytics --> GapEngine
-        GapEngine --> BoSEngine["Board of Studies (BoS) Modernization Engine"]
-    end
-
-    subgraph Storage ["Relational Persistence Layer"]
-        GapEngine --> DB[("PostgreSQL / SQLite Database")]
-        BoSEngine --> DB
-    end
-
-    subgraph Presentation ["Academic & Faculty React Dashboard"]
-        DB --> OverviewUI["Overview Dashboard (Tech KPIs & Trends)"]
-        DB --> MarketUI["Tech Market Intel & Live NLP Playground"]
-        DB --> GapUI["Curriculum Gap Audit (PDF Upload + Alignment Ring)"]
-        DB --> BoSUI["Board of Studies Review (Approve/Reject Units)"]
-        DB --> HubsUI["India Tech Hub Telemetry (Bengaluru, Hyd, Pune)"]
-    end
-```
-
----
-
-## 3. Key Functional Capabilities
-
-### A. Automated University Syllabus PDF Parser (`POST /api/v1/courses/import-pdf`)
-* Allows faculty and students to upload official university syllabus PDFs.
-* Automatically extracts Course Codes (e.g. `BCS501`, `CSC602`), Course Outcomes (`CO1`, `CO2`), and module topics.
-* Runs hybrid skill extraction across syllabus text to instantly populate the `CourseSkill` database.
-
-### B. Hybrid Skill Extraction & Tech Taxonomy
-* **Strict Word-Boundary Regex:** Eliminates false positives (`C` vs `CSS`, `Go` vs `Good`, `Java` vs `JavaScript`).
-* **Conceptual Semantic Mapping:** Maps academic textbook phrasing to industry competencies:
-  * *"Distributed consensus, virtualization, hypervisor"* $\to$ **Cloud Computing & Distributed Systems**
-  * *"ACID transactions, B+ trees, relational algebra, 3NF"* $\to$ **Database Management Systems**
-  * *"TCP/IP stack, sliding window, routing, socket programming"* $\to$ **Computer Networks**
-  * *"Process synchronization, virtual memory, paging, deadlock"* $\to$ **Operating Systems**
-  * *"Supervised regression, gradient descent, backpropagation"* $\to$ **Machine Learning**
-* **Canonical Software Taxonomy:** Maps modern software tools (`Next.js`, `FastAPI`, `Docker`, `Kubernetes`, `PostgreSQL`, `Kafka`, `Redis`, `PyTorch`, `Generative AI & LLMs`, `RAG Systems`).
-
-### C. Deterministic Weighted Skill Gap Analysis
-* Mathematical Alignment Score:
-  $$\text{Skill Alignment Score} = \left(\frac{\sum \text{Covered Weighted Points}}{\sum \text{Total Required Weighted Points}}\right) \times 100$$
-* Competency breakdown into **Covered** (100% weight), **Partially Covered** (50% weight), and **Missing** (0% weight).
-
-### D. Board of Studies (BoS) Modernization Portal
-* Auto-synthesizes ready-to-adopt syllabus units for detected gaps.
-* Formulates measurable **Course Outcomes (COs)**, hands-on **Laboratory Exercises**, and **Market Evidence Rationale**.
-* Provides faculty endorsement actions: **Approve (BoS)** or **Archive / Reject**.
-
-### E. India Tech Hub Hiring Telemetry
-* Analyzes software engineering job postings across Bengaluru, Hyderabad, Pune, Gurugram, Noida, Chennai, and Mumbai.
-* Provides city-level stack preferences to guide elective planning and placement training.
-
----
-
-## 4. REST API Reference
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/health` | Live engine and database connectivity healthcheck |
-| `GET` | `/api/v1/analytics/overview` | Platform-level KPIs (jobs, unique skills, tech hub coverage) |
-| `GET` | `/api/v1/analytics/skills` | Skill-demand counts categorized by tech domain |
-| `GET` | `/api/v1/analytics/districts` | Spatial demand across Indian Tech Hubs (Bengaluru, Hyd, Pune, etc.) |
-| `POST` | `/api/v1/jobs/import` | Ingest tech job dataset from CSV |
-| `GET` | `/api/v1/jobs` | Retrieve paginated tech postings (filter by `sector`, `district_id`) |
-| `GET` | `/api/v1/skills` | Retrieve canonical software taxonomy |
-| `POST` | `/api/v1/skills/extract` | Extract canonical tech skills on-the-fly from unstructured text |
-| `GET` | `/api/v1/courses` | Retrieve university syllabi with covered competencies |
-| `POST` | `/api/v1/courses` | Manually register course syllabus |
-| `POST` | `/api/v1/courses/import-pdf` | **Upload university syllabus PDF** for automated parsing & mapping |
-| `POST` | `/api/v1/analysis/skill-gap` | Compute weighted skill alignment score for course vs. role |
-| `GET` | `/api/v1/analysis/{id}` | Retrieve historical gap audit report |
-| `GET` | `/api/v1/recommendations` | Retrieve BoS modernization proposals (filter by `status`, `course_id`) |
-| `PATCH`| `/api/v1/recommendations/{id}`| Update BoS approval status (`PENDING`, `APPROVED`, `REJECTED`) |
-
----
-
-## 5. Local Setup & Quick Start
-
-### Prerequisites
-* **Python:** 3.12 or higher (`uv` recommended)
-* **Node.js:** v18 or higher with `npm`
-* **Git:** Installed and in PATH
-
-### 1. Clone the Repository
+### A. Kaggle Jobs Dataset (Naukri / LinkedIn India)
 ```bash
-git clone https://github.com/LIKHIT123498/SkillPulse-Workforce-Intelligence-Platform.git
-cd SkillPulse-Workforce-Intelligence-Platform
+pip install kaggle
+# Place kaggle.json in ~/.kaggle/kaggle.json (or set KAGGLE_USERNAME & KAGGLE_KEY)
+kaggle datasets download -d promptcloud/naukri-jobs-dataset -p data/raw --unzip
 ```
 
-### 2. Backend Setup (FastAPI)
-```powershell
-cd backend
-$env:PYTHONPATH="."
-uv run python -m app.database.seed
-uv run uvicorn app.main:app --reload --port 8000
-```
-* Interactive Swagger API Docs: [http://localhost:8000/docs](http://localhost:8000/docs)
-* Healthcheck Endpoint: [http://localhost:8000/api/v1/health](http://localhost:8000/api/v1/health)
+### B. ESCO Taxonomy CSV Bundle
+Download the ESCO v1.1+ English CSV bundle (`skills_en.csv`, `occupations_en.csv`) from the European Commission ESCO portal and place them in `data/raw/`.
 
-### 3. Frontend Setup (React 19 + Vite)
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-* Web Application UI: [http://localhost:5173](http://localhost:5173)
+### C. NQR / MSBTE Syllabus PDFs
+Upload any NCVET Qualification Pack (QP) or MSBTE/University syllabus PDF directly via the **Syllabus Analyzer & CO Diff** tab or `POST /api/syllabus/analyze`.
+
+*(Note: If Kaggle credentials or full ESCO dumps are absent locally, `backend/etl/` automatically generates deterministic Maharashtra starter slices in `data/raw/`.)*
+
+### D. Database Configuration (`DATABASE_URL`)
+- **PostgreSQL + `pgvector` (Production):**
+  ```bash
+  export DATABASE_URL="postgresql+psycopg2://postgres:postgres@localhost:5432/skillpulse"
+  ```
+- **Zero-Config SQLite (Local Development):**
+  Leave `DATABASE_URL` unset; SkillPulse automatically uses `backend/skillpulse_v2.db` with an in-memory NumPy cosine fallback.
 
 ---
 
-## 6. Automated Verification Suite
+## 3. One-Command Launch Steps
 
-Run all automated test suites covering syllabus ingestion, hybrid NLP, gap scoring, and BoS approvals:
-
-```powershell
-cd backend
-$env:PYTHONPATH="."
-
-uv run python tests/test_step2.py
-uv run python tests/test_nlp_pipeline.py
-uv run python tests/test_step4_gap_analysis.py
-```
+1. **Run ETL & Index ESCO Embeddings:**
+   ```bash
+   python -m backend.etl.run_all
+   ```
+2. **Start FastAPI Backend:**
+   ```bash
+   uvicorn backend.app.main:app --reload --port 8000
+   ```
+3. **Start React Frontend:**
+   ```bash
+   cd frontend && npm install && npm run dev
+   ```
+4. **Run End-to-End Test Suite:**
+   ```bash
+   pytest backend/tests/test_sih26134_pipeline.py
+   ```
 
 ---
 
-## 7. Demonstration Walkthrough (3 Minutes)
+## 4. Demo Walkthrough for SIH Evaluators
 
-1. **Verify Live Status:** Open the UI at [http://localhost:5173](http://localhost:5173). The top-right badge will show **"Engine Connected"**.
-2. **Review Tech Market Intel:** Inspect software engineering demand across Indian tech hubs (Bengaluru, Hyderabad, Pune, Gurugram). Paste any syllabus module into the **Live NLP Skill Extraction Playground** to see skills extracted with confidence scores.
-3. **Upload or Select Syllabus:** Go to the **Curriculum Gap Audit** tab. Either click **Upload Syllabus PDF** to parse an official PDF or select an existing university scheme (*e.g., "VTU 2022 Scheme - BCS501: Software Engineering"*).
-4. **Run Benchmark Audit:** Select target role *"Senior Backend Engineer (Bengaluru)"* and click **Generate Syllabus Gap Audit**.
-5. **Inspect Alignment Gauge:** Review the calculated alignment score and the 3-column breakdown:
-   * *Covered in Syllabus:* `Object-Oriented Programming`, `Software Testing`, `Agile Methodologies`, `Git`
-   * *Industry Gaps:* `Docker`, `FastAPI`, `PostgreSQL`, `Redis`, `Kafka`, `System Design & Microservices`
-6. **Board of Studies (BoS) Endorsement:** Navigate to **Board of Studies (BoS)**. Review the proposed *Applied Containerization & Docker Lab* module with specific measurable outcomes. Click **Approve (BoS)** to officially endorse the curriculum upgrade.
-7. **India Tech Hub Telemetry:** Inspect the **India Tech Hubs** tab to observe city-level hiring specialization across Bengaluru, Hyderabad, Pune, Gurugram, and Chennai.
+1. **Sync Real Datasets:** Click **Sync Real Datasets** in the top header to run `POST /api/etl/sync` and index ESCO embeddings.
+2. **District Intelligence:** Search across all 36 Maharashtra districts (e.g., *Pune*, *Nagpur*, *Chhatrapati Sambhajinagar*) to inspect MSME/ITI capacity vs. active job demand and generated district modernization plans.
+3. **Syllabus Analyzer & CO Diff:** Click **Load Sample MSBTE/NQR Syllabus** (or upload a PDF) and run **Run Live Gap Analysis** to view the 0–100 Alignment Score, missing skills, Bloom's Taxonomy COs, and lab equipment upgrades.
+4. **Obsolescence Matrix:** Hover over courses in the interactive quadrant scatter plot to inspect *Alignment Score* vs. *Demand Velocity* and ML classifications.
+5. **Employer Validation:** Submit an industry skill urgency override and click **Export District Action Plan (CSV)** to download the updated district plan.

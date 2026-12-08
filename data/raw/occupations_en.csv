@@ -1,0 +1,5 @@
+conceptUri,preferredLabel,iscoGroup,description
+http://data.europa.eu/esco/occupation/1,Software developer,2512,"Design, develop, and maintain software applications."
+http://data.europa.eu/esco/occupation/2,Electric vehicle systems engineer,2141,Design EV powertrain and battery systems.
+http://data.europa.eu/esco/occupation/3,Industrial automation technician,3115,"Operate and maintain PLC, CNC, and robotic systems."
+http://data.europa.eu/esco/occupation/4,Renewable energy engineer,2149,Design and commission solar PV and smart grid systems.

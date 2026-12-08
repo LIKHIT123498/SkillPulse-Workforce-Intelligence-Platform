@@ -37,8 +37,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Mount API v1 router
+# Mount API v1 router (legacy CSE endpoints) and v2 Intelligence router
+from backend.api.routes import router as intelligence_router
+
 app.include_router(api_router, prefix=settings.API_V1_STR)
+app.include_router(intelligence_router)
 
 @app.get("/")
 def root():

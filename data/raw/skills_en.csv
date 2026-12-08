@@ -1,0 +1,16 @@
+conceptUri,preferredLabel,skillType,reuseLevel,altLabels,description
+http://data.europa.eu/esco/skill/1,Python,skill/competence,transversal,Python programming|Python 3,Write and maintain Python software.
+http://data.europa.eu/esco/skill/2,FastAPI,knowledge,sector-specific,FastAPI framework,Build RESTful APIs using FastAPI.
+http://data.europa.eu/esco/skill/3,React,knowledge,sector-specific,React.js|ReactJS,Develop component-based web UIs with React.
+http://data.europa.eu/esco/skill/4,PostgreSQL,knowledge,sector-specific,Postgres|pgvector,Manage relational and vector databases in PostgreSQL.
+http://data.europa.eu/esco/skill/5,Docker,knowledge,sector-specific,Docker containers,Containerize applications with Docker.
+http://data.europa.eu/esco/skill/6,Kubernetes,knowledge,sector-specific,K8s,Orchestrate containerized workloads.
+http://data.europa.eu/esco/skill/7,Battery Management System,skill/competence,sector-specific,BMS|EV Battery,Design and test EV battery management systems.
+http://data.europa.eu/esco/skill/8,CAN Bus,knowledge,sector-specific,Controller Area Network,Configure automotive CAN Bus communication.
+http://data.europa.eu/esco/skill/9,CNC Programming,skill/competence,sector-specific,CNC Turning|CNC Milling,Program CNC machines for precision manufacturing.
+http://data.europa.eu/esco/skill/10,PLC SCADA,skill/competence,sector-specific,Siemens PLC|SCADA,Program PLC and SCADA industrial automation systems.
+http://data.europa.eu/esco/skill/11,PVsyst,knowledge,sector-specific,Solar PV Simulation,Simulate solar photovoltaic system yields.
+http://data.europa.eu/esco/skill/12,Embedded C,knowledge,sector-specific,Embedded Systems C,Develop firmware in Embedded C for microcontrollers.
+http://data.europa.eu/esco/skill/13,LangChain,knowledge,sector-specific,RAG|LLM Orchestration,Build retrieval-augmented generation pipelines.
+http://data.europa.eu/esco/skill/14,MATLAB Simulink,knowledge,sector-specific,MATLAB|Simulink,Model and simulate engineering systems.
+http://data.europa.eu/esco/skill/15,SolidWorks,knowledge,sector-specific,CAD|3D CAD,Create 3D mechanical CAD models.
